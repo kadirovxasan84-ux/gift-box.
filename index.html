@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gift Premium or Stars</title>
+  <title>Gift Box</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -22,15 +22,18 @@
     .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .title { font-size: 20px; font-weight: 700; }
     .badge { background: var(--chip); color: var(--gold); padding: 6px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--panel); padding: 4px; border-radius: 12px; margin-bottom: 14px; }
-    .tab { border: 0; background: transparent; color: var(--muted); padding: 10px; border-radius: 9px; font-weight: 600; cursor: pointer; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--panel); padding: 4px; border-radius: 12px; margin-bottom: 14px; }
+    .tab { border: 0; background: transparent; color: var(--muted); padding: 10px 6px; border-radius: 9px; font-weight: 600; cursor: pointer; font-size: 13px; }
     .tab.active { background: var(--card); color: var(--text); }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .card { background: var(--card); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-    .card h3 { font-size: 16px; }
+    .card { background: var(--card); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .card h3 { font-size: 15px; }
+    .sub { color: var(--muted); font-size: 12px; }
     .price { color: var(--gold); font-weight: 700; font-size: 15px; }
     .btn { border: 0; background: var(--accent); color: #fff; padding: 10px; border-radius: 10px; font-weight: 600; cursor: pointer; }
-    .cart { margin-top: 14px; background: var(--panel); border-radius: 14px; padding: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .panel { margin-top: 14px; background: var(--panel); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .input { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--chip); border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none; }
+    .cart { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   </style>
 </head>
 <body>
@@ -41,18 +44,22 @@
     </div>
 
     <div class="tabs">
-      <button class="tab active" id="tabStars" onclick="setTab('stars')">Telegram Stars</button>
-      <button class="tab" id="tabPremium" onclick="setTab('premium')">Telegram Premium</button>
+      <button class="tab active" id="tabStars" onclick="setTab('stars')">Stars</button>
+      <button class="tab" id="tabPremium" onclick="setTab('premium')">Premium</button>
+      <button class="tab" id="tabGifts" onclick="setTab('gifts')">Подарки</button>
     </div>
 
     <div class="grid" id="itemsGrid"></div>
 
-    <div class="cart">
-      <div>
-        <div style="font-size:13px;color:var(--muted)">Выбрано</div>
-        <div id="selectedText" style="font-weight:700">Ничего не выбрано</div>
+    <div class="panel">
+      <input class="input" id="recipientInput" type="text" placeholder="Кому отправить (@username или себе)" />
+      <div class="cart">
+        <div>
+          <div style="font-size:12px;color:var(--muted)">Выбрано</div>
+          <div id="selectedText" style="font-weight:700">Ничего не выбрано</div>
+        </div>
+        <button class="btn" onclick="checkout()">Оформить</button>
       </div>
-      <button class="btn" onclick="checkout()">Оформить</button>
     </div>
   </div>
 
@@ -69,16 +76,21 @@
 
     const catalog = {
       stars: [
-        { id: 's100', title: '100 Stars', price: '$1.99' },
-        { id: 's250', title: '250 Stars', price: '$4.79' },
-        { id: 's500', title: '500 Stars', price: '$9.49' },
-        { id: 's1000', title: '1000 Stars', price: '$18.99' }
+        { id: 's100', title: '100 Stars', note: 'Моментально', price: '$1.99' },
+        { id: 's250', title: '250 Stars', note: 'Моментально', price: '$4.79' },
+        { id: 's500', title: '500 Stars', note: 'Популярный', price: '$9.49' },
+        { id: 's1000', title: '1000 Stars', note: 'Выгодно', price: '$18.99' }
       ],
       premium: [
-        { id: 'p3', title: 'Premium 3 мес.', price: '$11.99' },
-        { id: 'p6', title: 'Premium 6 мес.', price: '$19.99' },
-        { id: 'p12', title: 'Premium 12 мес.', price: '$35.99' },
-        { id: 'gbox', title: 'Gift Box', price: '$14.99' }
+        { id: 'p3', title: 'Premium 3 мес.', note: 'Подписка', price: '$11.99' },
+        { id: 'p6', title: 'Premium 6 мес.', note: 'Подписка', price: '$19.99' },
+        { id: 'p12', title: 'Premium 12 мес.', note: 'Максимум', price: '$35.99' }
+      ],
+      gifts: [
+        { id: 'g_box', title: 'Gift Box', note: 'Набор подарков', price: '$14.99' },
+        { id: 'g_cake', title: 'Праздничный торт', note: 'Подарок TG', price: '$4.99' },
+        { id: 'g_ring', title: 'Кольцо', note: 'Подарок TG', price: '$9.99' },
+        { id: 'g_bear', title: 'Мишка', note: 'Подарок TG', price: '$2.99' }
       ]
     };
 
@@ -89,6 +101,7 @@
       currentTab = tab;
       document.getElementById('tabStars').classList.toggle('active', tab === 'stars');
       document.getElementById('tabPremium').classList.toggle('active', tab === 'premium');
+      document.getElementById('tabGifts').classList.toggle('active', tab === 'gifts');
       render();
     }
 
@@ -105,6 +118,7 @@
         el.className = 'card';
         el.innerHTML = `
           <h3>${item.title}</h3>
+          <div class="sub">${item.note}</div>
           <div class="price">${item.price}</div>
           <button class="btn">Выбрать</button>
         `;
@@ -114,12 +128,22 @@
     }
 
     function checkout() {
-      if (!selected) return;
-      const msg = `Заказ: ${selected.title} (${selected.price})`;
+      if (!selected) {
+        alert('Сначала выбери товар');
+        return;
+      }
+      const recipient = document.getElementById('recipientInput').value.trim() || 'себе';
+      const payload = {
+        category: currentTab,
+        item: selected.id,
+        title: selected.title,
+        price: selected.price,
+        recipient
+      };
       if (tg && tg.sendData) {
-        tg.sendData(JSON.stringify({ item: selected.id, title: selected.title, price: selected.price }));
+        tg.sendData(JSON.stringify(payload));
       } else {
-        alert(msg);
+        alert(`Заказ оформлен: ${selected.title} (${selected.price}) -> ${recipient}`);
       }
     }
 
