@@ -26,9 +26,17 @@
     .tab { border: 0; background: transparent; color: var(--muted); padding: 10px 6px; border-radius: 9px; font-weight: 600; cursor: pointer; font-size: 13px; }
     .tab.active { background: var(--card); color: var(--text); }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .card { background: var(--card); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .card { background: var(--card); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .thumb {
+      width: 100%; height: 76px; border-radius: 10px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      background: linear-gradient(135deg, var(--tone, #2b3b4c), #17212b);
+    }
+    .thumb .ico { font-size: 28px; line-height: 1; }
+    .thumb .tag { font-size: 11px; font-weight: 700; letter-spacing: 0.4px; color: rgba(255,255,255,0.88); }
     .card h3 { font-size: 15px; }
     .sub { color: var(--muted); font-size: 12px; }
     .price { color: var(--gold); font-weight: 700; font-size: 15px; }
     .btn { border: 0; background: var(--accent); color: #fff; padding: 10px; border-radius: 10px; font-weight: 600; cursor: pointer; }
-    .panel { margin-top: 14px; background: var(--panel); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10
+    .panel { margin-top: 14px; background: var(--panel); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .input { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--chip); border-radius: 10px;
